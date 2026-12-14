@@ -355,8 +355,8 @@ dialog::backdrop{background:rgba(20,20,45,.5)}
 <div id="login">
   <form id="loginForm">
     <div class="logo"><div class="mark"><svg class="ic"><use href="#i-call"/></svg></div><div>HEDEF AVM<small>Müşteri Hizmetleri</small></div></div>
-    <div class="f" id="passF"><label for="pass">Şifre</label><input class="in" id="pass" type="password" autocomplete="current-password" autofocus><span class="err" role="alert">Şifre hatalı. Tekrar deneyin.</span></div>
-    <button class="btn pri">Giriş yap</button>
+    <div class="f" id="passF"><label for="pass">Şifre</label><input class="in" id="pass" type="password" autocomplete="current-password" autofocus><span class="err" id="passE" role="alert"></span></div>
+    <button class="btn pri" id="passB">Giriş yap</button>
   </form>
 </div>
 
@@ -461,7 +461,6 @@ dialog::backdrop{background:rgba(20,20,45,.5)}
 (() => {
 'use strict';
 const API_URL = "https://script.google.com/macros/s/AKfycbzmh0TtUPRgqXpX3mZ7OvytgEg--MBKheEA46hXl7gLTjc23wEahTGugctfGopeikjI4g/exec";
-const PASS = '134679';
 
 /* ------------------------------------------------------------------ Ayarlar
    Yeni temsilci eklemek için adını ilgili bölgenin listesine yazın. */
@@ -556,15 +555,24 @@ function dizinle() {
   ciz();
 }
 
+// Oturum anahtarı sunucudan girişte alınır; süresi dolunca giriş ekranı açılır, form ve kuyruk korunur
+let jeton = depo('sessionStorage', 'ma_jeton');
+function oturumBitti() {
+  jeton = null; depo('sessionStorage', 'ma_jeton', null);
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  $('app').hidden = true; $('login').hidden = false; $('pass').value = ''; $('pass').focus();
+  $('passE').textContent = 'Oturumunuz sona erdi. Yeniden giriş yapın.'; $('passF').classList.add('bad');
+}
 async function cek(params) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 90000);
   try {
-    const res = await fetch(`${API_URL}?${new URLSearchParams({ ...params, t: Date.now() })}`, { signal: c.signal });
+    const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'oku', jeton, ...params }), signal: c.signal });
     if (!res.ok) throw new Error('sunucu ' + res.status + ' döndürdü');
     const metin = await res.text();
     let j;
     try { j = JSON.parse(metin); } catch { throw new Error('sunucu beklenmeyen bir yanıt verdi'); }
-    if (j.error) throw new Error(j.error);
+    if (j.oturum === false) { oturumBitti(); throw new Error('oturum sona erdi'); }
+    if (!j.ok) throw new Error(j.message || j.error || 'sunucu isteği kabul etmedi');
     return j;
   } catch (e) {
     if (e.name === 'AbortError') throw new Error('sunucu zamanında yanıt vermedi');
@@ -576,38 +584,39 @@ const coz = j => j.kayitlar.map(a => Object.fromEntries(j.kolonlar.map((k, i) =>
 
 // Önce güncel iki ay gelir, panel hemen kullanılır; eski aylar arkadan tamamlanır.
 async function yenile(elle) {
-  if (cekiliyor) return;
+  if (cekiliyor || !jeton) return;
   cekiliyor = true;
   durumYaz('busy', ilkVeri ? 'Güncelleniyor' : 'Kayıtlar yükleniyor');
   const basla = Date.now(), d = new Date();
   const guncel = [donemAdi(d), donemAdi(new Date(d.getFullYear(), d.getMonth() - 1, 1))];
   let tekrar = false;
   try {
-    const j = await cek({ v: 2, donem: guncel.join(',') });
+    const j = await cek({ donem: guncel.join(',') });
     if (sonYazma > basla) tekrar = true; // bu sırada kayıt yazıldı, gelen veri bayat
-    else if (Array.isArray(j)) { // arka uç eski sürümdeyse hepsi birden gelir
-      aylar.clear(); ilkVeri = arsivTamam = true; sonVeri = new Date(); yerlestir(j, []); sunucuDonemleri = [...aylar.keys()];
-    } else {
+    else {
       sunucuDonemleri = j.donemler; ilkVeri = true; sonVeri = new Date(); yerlestir(coz(j), guncel);
       if (!arsivTamam || elle) {
         durumYaz('busy', 'Eski aylar yükleniyor');
-        const basla2 = Date.now(), a = await cek({ v: 2, haric: guncel.join(',') });
+        const basla2 = Date.now(), a = await cek({ haric: guncel.join(',') });
         if (sonYazma <= basla2 || !arsivTamam) { arsivTamam = true; yerlestir(coz(a), a.donemler.filter(x => !guncel.includes(x))); }
       }
     }
     durumYaz('', 'Son veri ' + saat(sonVeri || new Date()));
   } catch (e) {
     durumYaz('err', ilkVeri ? `Güncellenemedi, son veri ${saat(sonVeri)}` : 'Kayıtlar yüklenemedi');
-    if (elle || !arsivTamam) toast('Kayıtlar alınamadı: ' + e.message + '. Yenile düğmesiyle tekrar deneyin.', true);
+    if (jeton && (elle || !arsivTamam)) toast('Kayıtlar alınamadı: ' + e.message + '. Yenile düğmesiyle tekrar deneyin.', true);
   } finally { cekiliyor = false; ciz(); }
   if (tekrar) yenile(elle);
 }
 function durumYaz(c, t) { $('sync').className = 'sync ' + c; $('syncT').textContent = t; $('refresh').disabled = c === 'busy'; }
 
 async function gonder(veri) {
-  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(veri) });
+  const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ jeton, ...veri }) });
   const metin = await res.text();
-  try { return JSON.parse(metin); } catch { throw new Error('sunucudan onay alınamadı'); }
+  let j;
+  try { j = JSON.parse(metin); } catch { throw new Error('sunucudan onay alınamadı'); }
+  if (j.oturum === false) { oturumBitti(); throw new Error('oturum sona erdi'); }
+  return j;
 }
 
 /* ------------------------------------------------- gönderim kuyruğu
@@ -620,7 +629,7 @@ const kuyrukYaz = () => { depo('localStorage', 'ma_kuyruk', kuyruk.length ? kuyr
 
 async function kuyrukIsle() {
   clearTimeout(tekrarT);
-  if (gonderiliyor) return;
+  if (gonderiliyor || !jeton) return;
   const k = kuyruk.find(x => x.durum === 'bekliyor');
   if (!k) return;
   gonderiliyor = true; k.durum = 'gidiyor'; kuyrukYaz();
@@ -640,7 +649,7 @@ async function kuyrukIsle() {
       toast('Kaydedilemedi: ' + k.mesaj, true);
     }
   } catch {
-    k.durum = 'bekliyor'; k.mesaj = 'Bağlantı yok, 15 saniyede bir yeniden denenecek'; devam = false;
+    k.durum = 'bekliyor'; k.mesaj = jeton ? 'Bağlantı yok, 15 saniyede bir yeniden denenecek' : 'Giriş yapınca gönderilecek'; devam = false;
     tekrarT = setTimeout(kuyrukIsle, 15000);
   }
   gonderiliyor = false; kuyrukYaz();
@@ -1006,7 +1015,7 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.view) git(d.view);
   else if (d.act === 'tema') tema(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-  else if (d.act === 'cikis') { depo('sessionStorage', 'ma_giris', null); location.reload(); }
+  else if (d.act === 'cikis') { depo('sessionStorage', 'ma_jeton', null); location.reload(); }
   else if ('close' in d) b.closest('dialog').close();
   else if (d.edit) duzenle(suzulen[d.edit]);
   else if (d.del) silSor(suzulen[d.del]);
@@ -1027,20 +1036,33 @@ addEventListener('keydown', e => {
 });
 addEventListener('resize', bekle(() => { if (gorunum === 'ozet') cizOzet(); }, 200));
 
+let basladi = false;
 function baslat() {
   $('login').hidden = true; $('app').hidden = false;
+  if (basladi) { ciz(); yenile(); kuyrukIsle(); return; }
+  basladi = true;
   satirEkle(); git(depo('sessionStorage', 'ma_view') || 'kayit');
   if (gorunum === 'kayit' && innerWidth > 760) $('t' + sira).focus();
   yenile(); kuyrukIsle();
   setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]')) yenile(); }, YENILE_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && (!sonVeri || Date.now() - sonVeri > YENILE_MS)) yenile(); });
 }
-$('loginForm').addEventListener('submit', e => {
+$('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
-  if ($('pass').value === PASS) { depo('sessionStorage', 'ma_giris', 1); baslat(); }
-  else { $('passF').classList.add('bad'); $('pass').select(); }
+  const b = $('passB');
+  if (b.disabled) return;
+  b.disabled = true; b.textContent = 'Kontrol ediliyor'; $('passF').classList.remove('bad');
+  let hata = '';
+  try {
+    const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'giris', sifre: $('pass').value }) });
+    const j = JSON.parse(await res.text());
+    if (j.success && j.jeton) { jeton = j.jeton; depo('sessionStorage', 'ma_jeton', jeton); $('pass').value = ''; baslat(); }
+    else hata = j.message || 'Giriş yapılamadı. Tekrar deneyin.';
+  } catch { hata = 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.'; }
+  b.disabled = false; b.textContent = 'Giriş yap';
+  if (hata) { $('passE').textContent = hata; $('passF').classList.add('bad'); $('pass').select(); }
 });
-if (depo('sessionStorage', 'ma_giris')) baslat();
+if (jeton) baslat();
 })();
 </script>
 </body>
