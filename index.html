@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HEDEF AVM Müşteri Hizmetleri</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -9,23 +10,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f3f4f9; --surface:#fff; --sunken:#f7f8fc; --line:#e2e5f0; --line-strong:#c9cee0;
-  --ink:#1b1e33; --ink-2:#4c5270; --ink-3:#656b8a;
-  --brand:#4f46e5; --brand-ink:#4338ca; --brand-soft:#eef0ff; --on-brand:#fff;
-  --side:#27235f; --side-ink:#c9c7ec; --side-on:#3a3584;
-  --ist:#4f46e5; --koc:#0d9488;
-  --ok:#0f7a52; --ok-bg:#e2f6ec; --warn:#92560a; --warn-bg:#fdf0d5; --bad:#b4283c; --bad-bg:#fde8ea; --info:#2c5aa8; --info-bg:#e6effc; --mute-bg:#e9ebf4;
-  --shadow:0 1px 2px rgba(27,30,51,.05); --pop:0 16px 48px rgba(27,30,51,.22);
+  --bg:#faf4f8; --surface:#fff; --sunken:#fcf7fa; --line:#eedfe8; --line-strong:#dbc3d1;
+  --ink:#2d1425; --ink-2:#614558; --ink-3:#7d6073;
+  --brand:#b8127f; --brand-h:#970c67; --brand-ink:#a30e70; --brand-soft:#fdeaf5; --on-brand:#fff;
+  --side:#a30e70; --side-ink:#fde6f3; --side-on:#c4278c;
+  --ist:#8f0e64; --koc:#e45cac;
+  --ok:#0f7a52; --ok-bg:#e2f6ec; --warn:#92560a; --warn-bg:#fdf0d5; --bad:#b3261e; --bad-bg:#fdebe7; --info:#2c5aa8; --info-bg:#e6effc; --mute-bg:#f2e8ee;
+  --shadow:0 1px 2px rgba(60,15,45,.05); --pop:0 16px 48px rgba(60,15,45,.24);
   --r:14px; --r-s:9px; color-scheme:light;
-}
-:root[data-theme=dark]{
-  --bg:#10121f; --surface:#171a2b; --sunken:#1d2135; --line:#2a2f48; --line-strong:#434a6b;
-  --ink:#eceefa; --ink-2:#b4b9d3; --ink-3:#959bba;
-  --brand:#655ce9; --brand-ink:#aaa5ff; --brand-soft:#262753; --on-brand:#fff;
-  --side:#14152a; --side-ink:#a9abcf; --side-on:#2a2a58;
-  --ist:#7c74f2; --koc:#14a394;
-  --ok:#6fdcab; --ok-bg:#143a2d; --warn:#f3c168; --warn-bg:#3f2f12; --bad:#ff9aa6; --bad-bg:#451d27; --info:#93bbf8; --info-bg:#1b2f52; --mute-bg:#262b42;
-  --shadow:none; --pop:0 16px 48px rgba(0,0,0,.55); color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -44,7 +36,7 @@ h1,h2,h3,p{margin:0}
 .side{background:var(--side);color:var(--side-ink);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;height:100dvh}
 .logo{display:flex;align-items:center;gap:11px;padding:2px 8px 22px;color:#fff;font-weight:800;font-size:16px;line-height:1.2}
 .logo small{display:block;font-weight:500;font-size:12px;color:var(--side-ink)}
-.mark{width:36px;height:36px;border-radius:10px;background:#fff;color:#27235f;display:grid;place-items:center;flex:none}
+.mark{width:36px;height:36px;border-radius:10px;background:#fff;color:var(--side);display:grid;place-items:center;flex:none}
 .nav{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:inherit;font-weight:600;text-align:left}
 .nav:hover{color:#fff}
 .nav[aria-current=page]{background:var(--side-on);color:#fff}
@@ -69,9 +61,9 @@ main{padding:24px 28px 56px;max-width:1480px;width:100%;margin:0 auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:var(--r-s);border:1px solid var(--line-strong);background:var(--surface);color:inherit;font-weight:600;white-space:nowrap;text-decoration:none}
 .btn:hover{background:var(--sunken)}
 .btn.pri{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
-.btn.pri:hover{background:#4338ca}
-.btn.red{background:#c22f45;border-color:#c22f45;color:#fff}
-.btn.red:hover{background:#a3243a}
+.btn.pri:hover{background:var(--brand-h)}
+.btn.red{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.red:hover{background:#8f1d17}
 .btn.txt{border-color:transparent;background:none;color:var(--brand-ink);padding:0 10px}
 .btn.txt:hover{background:var(--brand-soft)}
 .btn.sm{min-height:36px;padding:0 12px;font-size:13px}
@@ -87,7 +79,7 @@ textarea.in{height:auto;min-height:84px;padding:10px 12px;resize:vertical}
 .in::placeholder{color:var(--ink-3);opacity:.8}
 .in:hover{border-color:var(--ink-3)}
 .in:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:transparent}
-select.in{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%237a80a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:18px;text-overflow:ellipsis}
+select.in{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%238a6b7f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:18px;text-overflow:ellipsis}
 .err{display:none;font-size:12.5px;color:var(--bad);font-weight:600}
 .bad .err{display:block}
 .bad .in{border-color:var(--bad)}
@@ -154,6 +146,7 @@ fieldset.f legend{margin-bottom:6px}
 .filters .c4{grid-column:span 4}
 .filters .c3{grid-column:span 3}
 .filters .seg{width:100%}
+.filters .seg .chip span{padding:0 8px}
 .range{display:flex;align-items:center;gap:8px}
 .bar{display:flex;align-items:center;gap:10px;padding:0 20px 14px;flex-wrap:wrap}
 .bar .r{margin-left:auto}
@@ -221,7 +214,7 @@ button.kpi .s{color:var(--brand-ink);font-weight:600}
 
 /* --- pencere, bildirim, giriş --- */
 dialog{border:0;padding:0;color:inherit;background:var(--surface);box-shadow:var(--pop)}
-dialog::backdrop{background:rgba(20,20,45,.5)}
+dialog::backdrop{background:rgba(45,10,33,.5)}
 #edit{margin:0 0 0 auto;width:min(520px,100vw);height:100vh;height:100dvh;max-height:none;max-width:none}
 #edit form{height:100%;display:flex;flex-direction:column}
 #edit header,#edit footer{padding:16px 22px;display:flex;align-items:center;gap:10px}
@@ -239,12 +232,12 @@ dialog::backdrop{background:rgba(20,20,45,.5)}
 #del .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
 #toasts{position:fixed;inset:auto 20px 20px auto;z-index:100;display:grid;gap:8px;max-width:min(400px,calc(100vw - 32px));margin:0;border:0;padding:0;background:none;overflow:visible;width:auto;height:auto}
 .toast{background:var(--ink);color:var(--bg);border-radius:11px;padding:12px 16px;font-weight:600;box-shadow:var(--pop)}
-.toast.bad{background:#b4283c;color:#fff}
-#login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#27235f;padding:20px}
-#login form{background:var(--surface);border-radius:20px;padding:32px;width:min(380px,100%);display:grid;gap:18px}
+.toast.bad{background:var(--bad);color:#fff}
+#login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--bg);padding:20px}
+#login form{background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 40px rgba(163,14,112,.12);border-radius:20px;padding:32px;width:min(380px,100%);display:grid;gap:18px}
 #login .logo{padding:0;color:var(--ink)}
 #login .logo small{color:var(--ink-3)}
-#login .mark{background:#4f46e5;color:#fff}
+#login .mark{background:var(--brand);color:#fff}
 #login .in{height:50px;font-size:17px}
 #login .btn{min-height:50px;font-size:15px}
 .mob{display:none}
@@ -340,7 +333,6 @@ dialog::backdrop{background:rgba(20,20,45,.5)}
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
 <symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V4M19 20v-5"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
 <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9"/></symbol>
 <symbol id="i-ref" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></symbol>
 <symbol id="i-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></symbol>
@@ -368,7 +360,6 @@ dialog::backdrop{background:rgba(20,20,45,.5)}
     <button class="nav" data-view="takip" title="Tekrar aranacaklar"><svg class="ic"><use href="#i-clock"/></svg><span class="t">Takip</span><span class="n" id="navTakip" hidden></span></button>
     <button class="nav" data-view="ozet" title="Özet"><svg class="ic"><use href="#i-bars"/></svg><span class="t">Özet</span></button>
     <div class="sp"></div>
-    <button class="nav util" data-act="tema" title="Açık / koyu görünüm"><svg class="ic"><use href="#i-moon"/></svg><span class="t">Açık / koyu görünüm</span></button>
     <button class="nav util" data-act="cikis" title="Çıkış yap"><svg class="ic"><use href="#i-out"/></svg><span class="t">Çıkış yap</span></button>
   </nav>
 
@@ -377,7 +368,6 @@ dialog::backdrop{background:rgba(20,20,45,.5)}
       <h1 id="title"></h1>
       <div class="sync" id="sync" role="status"><span class="dot"></span><span id="syncT">Bağlanıyor</span></div>
       <div class="r">
-        <button class="ib mob" data-act="tema" aria-label="Açık / koyu görünüm"><svg class="ic"><use href="#i-moon"/></svg></button>
         <button class="ib mob" data-act="cikis" aria-label="Çıkış yap"><svg class="ic"><use href="#i-out"/></svg></button>
         <button class="btn" id="refresh" aria-label="Verileri yenile"><svg class="ic"><use href="#i-ref"/></svg><span class="t">Yenile</span></button>
       </div>
@@ -981,8 +971,7 @@ function ciz() {
   if (gorunum === 'liste') { secenekler(); suz(true); }
   if (gorunum === 'ozet') cizOzet();
 }
-function tema(t) { document.documentElement.dataset.theme = t; depo('localStorage', 'ma_tema', t); }
-tema(depo('localStorage', 'ma_tema') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+depo('localStorage', 'ma_tema', null); // eski koyu tema tercihi
 
 $('fRange').innerHTML = Object.entries(ARALIK).map(([k, v]) => chip('rng', k, v, k === 'tum')).join('');
 $('oRegion').innerHTML = [['', 'Tümü'], ['İstanbul', 'İstanbul'], ['Kocaeli', 'Kocaeli']].map(([k, v]) => chip('obl', k, v, !k)).join('');
@@ -1014,7 +1003,6 @@ document.addEventListener('click', e => {
   if (!b) return;
   const d = b.dataset;
   if (d.view) git(d.view);
-  else if (d.act === 'tema') tema(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   else if (d.act === 'cikis') { depo('sessionStorage', 'ma_jeton', null); location.reload(); }
   else if ('close' in d) b.closest('dialog').close();
   else if (d.edit) duzenle(suzulen[d.edit]);
